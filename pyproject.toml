@@ -1,0 +1,29 @@
+[project]
+name = "jobpilot"
+version = "1.0.0"
+description = "Local interview knowledge base and job preparation assistant built on NowCoder MCP"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastmcp==2.13.3",
+    "fastapi==0.165.1",
+    "starlette==1.10.0",
+    "uvicorn==0.55.0",
+    "requests==2.34.2",
+    "pydantic==2.14.4",
+    "numpy==2.5.5",
+    "sentence-transformers==6.3.0",
+    "torch==2.15.0",
+    "huggingface-hub==2.5.0",
+]
+
+[tool.uv]
+package = false
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }

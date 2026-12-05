@@ -1,0 +1,120 @@
+<!-- 设计约束：阅读和输入为主，快捷提问与会话切换为次，知识库统计为辅助。
+     发送是唯一实心主操作。使用 4–64px 间距、12/14/16/24/36px 字号、8/12/20px 圆角与语义色。 -->
+<!-- 知识库以帖子标题与正文为主，搜索和分页为次。采集页以提交为主操作，结果与步骤分组显示。
+     复用现有主题、16/24/32px 间距与 12px 卡片圆角。 -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>JobPilot · 求职工作台</title>
+  <script src="./static/theme.js"></script>
+  <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/tokens.css">
+  <link rel="stylesheet" href="/static/chat.css">
+  <link rel="stylesheet" href="/static/knowledge.css">
+  <script type="module" src="/static/chat.js"></script>
+</head>
+<body>
+  <aside id="sidebar" aria-label="工作台侧栏">
+    <div class="brand"><img src="/static/mark.svg" width="36" height="36" alt="">JobPilot<button class="icon-button mobile-only" id="close-nav" aria-label="关闭侧栏"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#close"></use></svg></button></div>
+    <button id="new-chat" class="new-chat"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#plus"></use></svg>新建对话</button>
+    <nav class="workspace-nav" aria-label="工作台页面">
+      <a href="#chat"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#chat"></use></svg>智能对话</a>
+      <a href="#library"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#book"></use></svg>面经知识库</a>
+      <a href="#collect"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#globe"></use></svg>数据采集</a>
+    </nav>
+    <section class="recents" aria-label="最近对话">
+      <h2><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#history"></use></svg>最近对话</h2>
+      <nav id="chats" aria-label="对话列表"></nav>
+    </section>
+    <section class="knowledge">
+      <div class="stat-heading"><h2><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#db"></use></svg>知识库概览</h2><button id="refresh" class="icon-button" aria-label="刷新知识库统计" title="刷新知识库统计"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#refresh"></use></svg></button></div>
+      <dl class="stats"><div><dt>帖子</dt><dd id="posts">—</dd></div><div><dt>文本块</dt><dd id="chunks">—</dd></div><div><dt>向量</dt><dd id="vectors">—</dd></div></dl>
+      <p id="stat-status" role="status"></p>
+    </section>
+  </aside>
+  <button id="scrim" aria-label="关闭侧栏" tabindex="-1" hidden></button>
+  <main>
+    <header class="topbar">
+      <button class="icon-button mobile-only" id="open-nav" aria-label="打开侧栏" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#panel"></use></svg></button>
+      <div class="crumb"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#grid"></use></svg><span>工作台</span><b>/</b><strong>智能对话</strong></div>
+      <div class="header-actions"><button id="clear" class="quiet" hidden><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#trash"></use></svg>清空记忆</button><button id="theme" class="icon-button" aria-label="切换主题" title="切换主题"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#moon"></use></svg></button></div>
+    </header>
+    <div id="management" hidden>
+      <section id="library-view" class="column work-page" hidden aria-labelledby="library-title">
+        <div class="page-heading"><h1 id="library-title" tabindex="-1">面经知识库</h1><a href="#collect" class="secondary-button">采集面经</a></div>
+        <p id="library-counts" class="page-meta"></p>
+        <form id="post-search" role="search" class="search-form">
+          <input type="search" id="search-term" aria-label="搜索帖子标题或正文" placeholder="搜索帖子标题或正文" maxlength="200">
+          <button class="primary-button">搜索</button>
+        </form>
+        <p id="list-status" role="status" class="page-meta"></p>
+        <div id="post-list"></div>
+        <nav id="pagination" hidden aria-label="帖子分页"><button id="prev-page" class="secondary-button">上一页</button><span id="page-number"></span><button id="next-page" class="secondary-button">下一页</button></nav>
+      </section>
+      <section id="collect-view" class="column work-page" hidden aria-labelledby="collect-title">
+        <h1 id="collect-title" tabindex="-1">数据采集</h1>
+        <p class="page-meta">按关键词采集牛客面经，入库后更新文本块和向量。</p>
+        <form id="collect-form" class="collection-card">
+          <label for="collect-term">采集关键词</label>
+          <input id="collect-term" required maxlength="200" placeholder="例如：嵌入式软件开发">
+          <label for="collect-limit">处理数量 <small>1–10 篇，包含重复和失败的帖子</small></label>
+          <input id="collect-limit" type="number" step="1" min="1" max="10" value="1" required>
+          <button class="primary-button" id="collect-submit">开始采集</button>
+        </form>
+        <section id="collection-output" hidden aria-labelledby="collection-title">
+          <h2 id="collection-title">采集结果</h2><p id="job-status" role="status" class="page-meta"></p>
+          <div id="job-report"></div><div id="job-steps"></div>
+          <button class="secondary-button" id="read-job" hidden>重新读取结果</button>
+        </section>
+      </section>
+    </div>
+    <div id="scroll-area">
+      <div id="welcome" class="column">
+        <section class="hero">
+          <div class="hero-text"><div class="hero-label"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#compass"></use></svg>求职导航</div>
+            <h1>今天，从哪里出发？</h1>
+            <p>和 JobPilot 聊聊面试、学习计划，<br>或你正在关注的岗位。</p>
+          </div>
+          <img class="map" src="/static/journey.svg" alt="">
+        </section>
+        <section class="prompts" aria-labelledby="prompt-title">
+          <h2 id="prompt-title">快捷提问</h2>
+          <div class="cards">
+              <button type="button" class="suggestion" data-prompt="请结合知识库中的后端开发面经，分析高频考点，并给出准备建议。">
+                <span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#briefcase"></use></svg></span><strong>面试分析</strong><span>拆解面经中的高频考点</span>
+              </button>
+              <button type="button" class="suggestion" data-prompt="我想准备后端开发面试，请为我制定一份四周学习路线。">
+                <span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#route"></use></svg></span><strong>学习路线</strong><span>规划分阶段的学习任务</span>
+              </button>
+              <button type="button" class="suggestion" data-prompt="请联网采集 3 篇最新的后端开发面经，更新知识库并总结主要考点。">
+                <span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#globe"></use></svg></span><strong>联网采集</strong><span>搜集牛客网的最新面经</span>
+              </button>
+          </div>
+        </section>
+      </div>
+      <section id="messages" class="column" aria-label="对话内容" hidden></section>
+    </div>
+    <footer><div class="column">
+      <form id="composer">
+        <textarea id="question" aria-label="输入求职问题" placeholder="输入你的求职问题…" maxlength="2000" rows="2" required></textarea>
+        <div class="composer-bar"><span class="agent-label"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#spark"></use></svg>JobPilot Agent</span>
+          <button type="submit" id="send" aria-label="发送问题" title="发送问题"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#plane"></use></svg></button>
+        </div>
+      </form>
+      <p class="input-hint">Enter 发送<span>·</span>Shift + Enter 换行</p>
+    </div></footer>
+  </main>
+  <dialog id="confirm-clear" aria-labelledby="clear-title"><h2 id="clear-title">清空这段对话？</h2>
+    <p>当前对话的记录和 Agent 记忆都会被删除。其他对话不受影响。</p>
+    <form method="dialog"><button value="cancel" autofocus>取消</button><button class="destructive" value="clear">清空记忆</button></form>
+  </dialog>
+  <dialog id="post-detail" aria-labelledby="post-title">
+    <div class="detail-header"><span>帖子详情</span><button id="close-post" class="icon-button" aria-label="关闭帖子详情"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#close"></use></svg></button></div>
+    <article><h2 id="post-title"></h2><div id="post-meta" class="page-meta"></div><p id="post-body"></p></article>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <div id="reply-status" class="sr-only" role="status"></div>
+</body>
+</html>

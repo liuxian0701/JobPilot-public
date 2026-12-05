@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>JobPilot 样式预览</title>
+<link rel="stylesheet" href="../../web/static/tokens.css">
+<style>
+* { box-sizing: border-box } body { margin: 0; background: var(--page); color: var(--text); font: 1rem/1.6 system-ui,sans-serif }
+main { max-width: 50rem; margin: auto; padding: var(--space-32) var(--space-16) }
+h1 { font-size: var(--text-hero) } h2 { font-size: var(--text-xl); margin-top: var(--space-32) }
+section,button { border-radius: var(--radius-medium); padding: var(--space-16) }
+section { background: var(--sidebar) } button { background: var(--action); color: var(--on-action); border: 0; font: inherit; cursor: pointer }
+.colors,.steps { display: flex; flex-wrap: wrap; gap: var(--space-12) }
+.colors span { padding: var(--space-12); border: 1px solid var(--line); border-radius: var(--radius-small) } .steps i { display: inline-block; background: var(--accent); height: var(--space-8) }
+</style></head><body><main><h1>JobPilot 样式预览</h1>
+<button id="theme">切换主题</button><h2>界面颜色</h2><div class="colors">
+<span style="background:var(--page)">页面</span><span style="background:var(--subtle)">辅助表面</span>
+<span style="background:var(--tint);color:var(--accent)">品牌浅底</span><span style="background:var(--action);color:var(--on-action)">主操作</span></div>
+<h2>字号与层级</h2><section><strong style="font-size:var(--text-title)">面试准备</strong><p>回答和输入使用 16px 正文字号。</p><p style="font-size:var(--text-sm);color:var(--secondary)">14px 辅助说明</p><small style="font-size:var(--text-xs);color:var(--muted)">12px 元信息</small></section>
+<h2>间距</h2><div class="steps" id="steps"></div><h2>圆角与层次</h2><div class="colors"><span style="border-radius:8px">8px 控件</span><span style="border-radius:12px">12px 卡片</span><span style="border-radius:20px;background:var(--tint)">20px 欢迎区</span></div>
+</main><script>
+const root = document.documentElement;
+root.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+document.getElementById("theme").onclick = () => { root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark"; };
+for (const n of [4,8,12,16,24,32,48,64,96]) {
+  const label = document.createElement("span"), bar = document.createElement("i");
+  bar.style.width = n + "px"; label.append(bar, " " + n); document.getElementById("steps").append(label);
+}
+</script></body></html>

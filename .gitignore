@@ -1,0 +1,106 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.history
+
+# Virtual Environment
+.venv/
+venv/
+ENV/
+env/
+.env
+.env.*
+!.env.example
+.venv-*/
+.cache/
+.mypy_cache/
+.ruff_cache/
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.pem
+*.key
+*.safetensors
+*.pt
+*.whl
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Build
+*.manifest
+*.spec
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# pyenv
+.python-version
+
+# uv
+.uv/
+uv.lock
+
+# Local files
+*.local
+*.local.*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+# 本地开发工具配置
+/.vs/
+
+# 本地采集数据
+/post.json
+/collected_posts.json
+# 本地数据库
+/jobpilot.db
+/jobpilot.db-journal
+/jobpilot.db-wal
+/jobpilot.db-shm
+/jobpilot.update.lock*
+# UI 设计辅助工具
+/.refactoring-ui/
